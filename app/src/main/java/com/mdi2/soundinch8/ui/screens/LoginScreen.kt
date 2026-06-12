@@ -44,24 +44,36 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mdi2.soundinch8.ui.LoginViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
+    viewModel: LoginViewModel = viewModel(),
     onNavigateToRegister: () -> Unit
 ){
     // Snackbar state lives here, not inside the LoginContent
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    // collect each state flow and convert it to a compose state
+    val email by viewModel.email.collectAsStateWithLifecycle()
+    val password by viewModel.password.collectAsStateWithLifecycle()
+    val rememberSession by viewModel.rememberSession.collectAsStateWithLifecycle()
+    val emailError by viewModel.emailError.collectAsStateWithLifecycle()
+    val passwordError by viewModel.passwordError.collectAsStateWithLifecycle()
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("SoundIn")},
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+//                    containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
                 )
             )
@@ -72,7 +84,27 @@ fun LoginScreen(
             paddingValues = paddingValues,
             snackbarHostState = snackbarHostState,
             scope = scope,
-            onNavigateToRegister = onNavigateToRegister
+            email = email,
+            password = password,
+            rememberSession = rememberSession,
+            emailError =  emailError,
+            passwordError = passwordError,
+            onEmailChange = { viewModel.onEmailChange(it) },
+            onPasswordChange = viewModel::onPasswordChange,
+            onRememberSessionChange = viewModel::onRememberSessionChange,
+            onLoginClick = {
+                val isValid = viewModel.validateAndLogin()
+                scope.launch { // create another thread in the background
+                    if (!isValid) {
+                        snackbarHostState.showSnackbar(
+                            message = "Please review the marked fields",
+                            actionLabel = "Dismiss"
+                        )
+                                } else {
+                                    snackbarHostState.showSnackbar(message = "Welcome to SoundIn",)
+                            }
+                }},
+            onNavigateToRegister = onNavigateToRegister, // does not return anything
         )
     }// end of scaffold
 }
@@ -82,22 +114,38 @@ fun LoginContent(
     paddingValues: PaddingValues,
     snackbarHostState: SnackbarHostState,
     scope: CoroutineScope,
+
+    // from the ViewModel
+    email : String,
+    password: String,
+    rememberSession: Boolean,
+    emailError: Boolean,
+    passwordError: Boolean,
+
+    // Functions to update state
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onRememberSessionChange: (Boolean) -> Unit,
+
+    // Actions
+    onLoginClick: () -> Unit,
     onNavigateToRegister: () -> Unit, // does not return anything
 ){
     // local state -- will move to viewModel later
-    var email by remember { mutableStateOf(value="") }
-    var password by remember { mutableStateOf(value="") }
-    var rememberSession by remember { mutableStateOf(value=false) }
-    var emailError by remember { mutableStateOf(value=false) }
-    var passwordError by remember { mutableStateOf(value=false) }
+//    var email by remember { mutableStateOf(value="") }
+//    var password by remember { mutableStateOf(value="") }
+//    var rememberSession by remember { mutableStateOf(value=false) }
+//    var emailError by remember { mutableStateOf(value=false) }
+//    var passwordError by remember { mutableStateOf(value=false) }
     var passwordVisible by remember { mutableStateOf(value=false) }
+
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.background)
             .padding(paddingValues) // Required: avoids TopAppBar overlap
-            .verticalScroll( rememberScrollState() ) // allows scrolling on small screen
+            .verticalScroll(rememberScrollState()) // allows scrolling on small screen
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -119,7 +167,8 @@ fun LoginContent(
 
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it; emailError = false },
+//            onValueChange = { email = it; emailError = false },
+            onValueChange = {onEmailChange(it)},
             label = { Text("Email Address") },
             isError = emailError,
             supportingText = {
@@ -136,7 +185,8 @@ fun LoginContent(
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it; passwordError = false },
+//            onValueChange = { password = it; passwordError = false },
+            onValueChange = { onPasswordChange(it) },
             label = { Text("Password") },
             isError = passwordError,
             supportingText = {
@@ -180,7 +230,8 @@ fun LoginContent(
             )
             Switch(
                 checked = rememberSession,
-                onCheckedChange = { rememberSession = it },
+//                onCheckedChange = { rememberSession = it },
+                onCheckedChange = { onRememberSessionChange(it) },
             )
         } // end of row for remember session switch
         // end of remember session switch
@@ -188,22 +239,23 @@ fun LoginContent(
         // Login Button
         Button(
             onClick = {
-                emailError = !email.contains("@") || !email.contains(".")
-                passwordError = password.length < 6
-                if ( emailError || passwordError ){
-                    scope.launch { // sending another thread in the background
-                        snackbarHostState.showSnackbar(
-                            message = "Please review the marked fields",
-                            actionLabel = "Dismiss"
-                            )
-                        }
-                } else {
-                    scope.launch{
-                        snackbarHostState.showSnackbar(
-                            message = "Please review the marked fields",
-                        )
-                    }
-                }// end of if statement
+                onLoginClick()
+//                emailError = !email.contains("@") || !email.contains(".")
+//                passwordError = password.length < 6
+//                if ( emailError || passwordError ){
+//                    scope.launch { // sending another thread in the background
+//                        snackbarHostState.showSnackbar(
+//                            message = "Please review the marked fields",
+//                            actionLabel = "Dismiss"
+//                            )
+//                        }
+//                } else {
+//                    scope.launch{
+//                        snackbarHostState.showSnackbar(
+//                            message = "Welcome to SoundIn",
+//                        )
+//                    }
+//                }// end of if statement
             }, // end onClick
             modifier = Modifier.fillMaxWidth()
         ){ Text("Log in") }
@@ -218,13 +270,13 @@ fun LoginContent(
     }// end of column
 }
 
-@Preview(showBackground = true)
-@Composable
-fun LoginContentPreview(){
-    LoginContent(
-        paddingValues = PaddingValues(0.dp),
-        snackbarHostState = remember { SnackbarHostState() },
-        scope = rememberCoroutineScope(),
-        onNavigateToRegister = {}
-    )
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun LoginContentPreview(){
+//    LoginContent(
+//        paddingValues = PaddingValues(0.dp),
+//        snackbarHostState = remember { SnackbarHostState() },
+//        scope = rememberCoroutineScope(),
+//        onNavigateToRegister = {}
+//    )
+//}
