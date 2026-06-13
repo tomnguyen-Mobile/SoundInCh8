@@ -55,7 +55,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel = viewModel(),
-    onNavigateToRegister: () -> Unit
+    onNavigateToRegister: () -> Unit,
+    onLoginSuccess: () -> Unit,
 ){
     // Snackbar state lives here, not inside the LoginContent
     val snackbarHostState = remember { SnackbarHostState() }
@@ -102,6 +103,7 @@ fun LoginScreen(
                         )
                                 } else {
                                     snackbarHostState.showSnackbar(message = "Welcome to SoundIn",)
+                                    onLoginSuccess()
                             }
                 }},
             onNavigateToRegister = onNavigateToRegister, // does not return anything

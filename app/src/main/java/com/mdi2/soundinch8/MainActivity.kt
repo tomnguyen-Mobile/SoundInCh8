@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.navigation.compose.rememberNavController
+import com.mdi2.soundinch8.ui.navigation.SoundInNavGraph
 import com.mdi2.soundinch8.ui.screens.LoginScreen
 import com.mdi2.soundinch8.ui.theme.SoundInCh8Theme
 import com.mdi2.soundinch8.ui.theme.SoundInPrimary
@@ -28,7 +30,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background // using the information from theme.kt
                 ){// navigation goes here
-                    LoginScreen( onNavigateToRegister = {} )
+                    val navController = rememberNavController()
+                    SoundInNavGraph( navController = navController )
+//                    LoginScreen( onNavigateToRegister = {} )
 //                    LoginContent(
 //                        paddingValues = PaddingValues(0.dp),
 //                        snackbarHostState = remember { SnackbarHostState() },
