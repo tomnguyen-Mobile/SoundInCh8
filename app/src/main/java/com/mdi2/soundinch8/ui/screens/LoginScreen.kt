@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mdi2.soundinch8.ui.LoginViewModel
+import com.mdi2.soundinch8.ui.viewmodels.UserSessionViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -57,6 +59,7 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel(),
     onNavigateToRegister: () -> Unit,
     onLoginSuccess: () -> Unit,
+    sessionViewModel: UserSessionViewModel,
 ){
     // Snackbar state lives here, not inside the LoginContent
     val snackbarHostState = remember { SnackbarHostState() }
@@ -74,7 +77,7 @@ fun LoginScreen(
             TopAppBar(
                 title = { Text("SoundIn")},
                 colors = TopAppBarDefaults.topAppBarColors(
-//                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
                 )
             )
@@ -99,9 +102,14 @@ fun LoginScreen(
                     if (!isValid) {
                         snackbarHostState.showSnackbar(
                             message = "Please review the marked fields",
-                            actionLabel = "Dismiss"
+                            duration = SnackbarDuration.Short,
+                            actionLabel = "Ok"
                         )
                                 } else {
+                                    sessionViewModel.login(
+                                        name = "Tom Nguyen",
+                                        email = email,
+                                    )
                                     snackbarHostState.showSnackbar(message = "Welcome to SoundIn",)
                                     onLoginSuccess()
                             }

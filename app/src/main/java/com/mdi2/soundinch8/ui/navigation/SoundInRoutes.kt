@@ -6,5 +6,5 @@ object SoundInRoutes {
     const val LIBRARY: String = "library"
     const val SEARCH: String = "search"
     const val PROFILE: String = "profile"
-    const val PLAYLIST_DETAILS: String = "playlistDetail/{playlistID}"
+    const val PLAYLIST_DETAILS: String = "playlistDetail/{playlistId}"
 }
