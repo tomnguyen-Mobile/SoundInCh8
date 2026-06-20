@@ -38,7 +38,20 @@ fun ProfileScreen(
         val userEmail by sessionViewModel.userEmail.collectAsStateWithLifecycle()
         var showLogoutDialog by remember { mutableStateOf(false ) }
 
-        if (showLogoutDialog){
+    // Assignment 01
+    //    Box(
+//        modifier = Modifier.fillMaxSize(),
+//        contentAlignment = Alignment.Center
+//    ){
+//        Text(
+//            text = "Profile",
+//            style = MaterialTheme.typography.headlineLarge,
+//            color = MaterialTheme.colorScheme.primary
+//        )
+//    }
+
+
+    if (showLogoutDialog){
             AlertDialog(
                 onDismissRequest = { showLogoutDialog = false },
                 title = { Text(text="Logout") },
@@ -124,13 +137,3 @@ fun ProfileScreen(
             }
         // end of column
     }
-//    Box(
-//        modifier = Modifier.fillMaxSize(),
-//        contentAlignment = Alignment.Center
-//    ){
-//        Text(
-//            text = "Profile",
-//            style = MaterialTheme.typography.headlineLarge,
-//            color = MaterialTheme.colorScheme.primary
-//        )
-//    }

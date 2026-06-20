@@ -46,6 +46,7 @@ fun SoundInNavGraph(
                         }
                     }// end of
                 },
+                onNavigateToPlaylistDetail = { playlist -> navController.navigate( route="playlistDetail/${playlist.id}")}
             ) // end of mainscreen parameter list
         }// end of composable main
 

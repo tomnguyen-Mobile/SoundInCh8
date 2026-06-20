@@ -25,7 +25,7 @@ object PlaylistRepository {
         Song(6, "Master of Puppets","Metallica",      515, 6)
     )// end of _song
 
-    val playlist: StateFlow<List<Playlist>> = _playlists.asStateFlow()
+    val playlists: StateFlow<List<Playlist>> = _playlists.asStateFlow()
 
     fun toggleFavorite( playlist: Playlist ){
         _playlists.value = _playlists.value.map{ // another way to loop through the list

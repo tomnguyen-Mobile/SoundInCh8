@@ -17,6 +17,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mdi2.soundinch8.ui.navigation.SoundInRoutes
 import com.mdi2.soundinch8.ui.components.BottomNavigationBar
+import com.mdi2.soundinch8.ui.models.Playlist
 import com.mdi2.soundinch8.ui.viewmodels.UserSessionViewModel
 
 
@@ -24,6 +25,7 @@ import com.mdi2.soundinch8.ui.viewmodels.UserSessionViewModel
 fun MainScreen(
     sessionViewModel: UserSessionViewModel,
     onLogout: () -> Unit,
+    onNavigateToPlaylistDetail: (Playlist) -> Unit,
 ){
     val navController = rememberNavController() // keep the same instance so it doesn't reset
     val currentBackStackEntry by navController.currentBackStackEntryAsState() // using 'by' will use the library getValue or setValue
@@ -51,7 +53,12 @@ fun MainScreen(
             modifier = Modifier.padding(paddingValues),
 
         ){
-            composable (SoundInRoutes.LIBRARY){ LibraryScreen()  }
+            composable (SoundInRoutes.LIBRARY){ LibraryScreen(
+                onNavigateToPlaylistDetail = onNavigateToPlaylistDetail
+//                onNavigateToPlaylistDetail = { playlist -> //a placeholder for the line above
+//                    navController.navigate(route="playlistDetail/${playlist.id}")
+//                }
+            )  }// end of composable for library screen
             composable (SoundInRoutes.SEARCH){ SearchScreen()  }
             composable (SoundInRoutes.PROFILE){
                 ProfileScreen(

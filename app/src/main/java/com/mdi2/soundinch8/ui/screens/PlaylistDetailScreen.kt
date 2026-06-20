@@ -46,11 +46,11 @@ fun PlaylistDetailScreen(
         paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues),
             contentAlignment = Alignment.Center){
-            Text(
-                text= "Playlist Detail -- Coming Soon",
-                style= MaterialTheme.typography.headlineMedium,
-                color= MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
+                Text(
+                    text= "Playlist Detail -- Coming Soon",
+                    style= MaterialTheme.typography.headlineMedium,
+                    color= MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } // end of box
+    } // end of scaffold
 }
