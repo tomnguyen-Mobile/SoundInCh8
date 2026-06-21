@@ -3,12 +3,6 @@ package com.mdi2.soundinch8.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,8 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -40,10 +39,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -69,8 +75,10 @@ fun LoginScreen(
     val email by viewModel.email.collectAsStateWithLifecycle()
     val password by viewModel.password.collectAsStateWithLifecycle()
     val rememberSession by viewModel.rememberSession.collectAsStateWithLifecycle()
+
     val emailError by viewModel.emailError.collectAsStateWithLifecycle()
     val passwordError by viewModel.passwordError.collectAsStateWithLifecycle()
+    val isDarkTheme by sessionViewModel.isDarkTheme.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -93,9 +101,12 @@ fun LoginScreen(
             rememberSession = rememberSession,
             emailError =  emailError,
             passwordError = passwordError,
-            onEmailChange = { viewModel.onEmailChange(it) },
-            onPasswordChange = viewModel::onPasswordChange,
-            onRememberSessionChange = viewModel::onRememberSessionChange,
+            isDarkTheme = isDarkTheme,
+            onEmailChange = { viewModel.onEmailChange(it) }, // without the curly brackets the function will be called immediately
+            onPasswordChange = viewModel::onPasswordChange, // same as the line above, looks better because it doesn't need explicit lambda
+            onRememberSessionChange = viewModel::onRememberSessionChange, // Kotlin guarantees the function signature matches exactly
+                                                                            // can only take one function never a chain or nested calls
+            setDarkTheme = sessionViewModel::setDarkTheme,
             onLoginClick = {
                 val isValid = viewModel.validateAndLogin()
                 scope.launch { // create another thread in the background
@@ -131,11 +142,14 @@ fun LoginContent(
     rememberSession: Boolean,
     emailError: Boolean,
     passwordError: Boolean,
+    isDarkTheme: Boolean,
 
     // Functions to update state
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onRememberSessionChange: (Boolean) -> Unit,
+    setDarkTheme: (Boolean) -> Unit,
+
 
     // Actions
     onLoginClick: () -> Unit,
@@ -148,7 +162,7 @@ fun LoginContent(
 //    var emailError by remember { mutableStateOf(value=false) }
 //    var passwordError by remember { mutableStateOf(value=false) }
     var passwordVisible by remember { mutableStateOf(value=false) }
-
+    val focusManager = LocalFocusManager.current
 
     Column(
         modifier = Modifier
@@ -190,7 +204,14 @@ fun LoginContent(
                 keyboardType = KeyboardType.Email,
                 imeAction = ImeAction.Next, // when the user finish enter their email automatically take them to the next field
             ), // end of keyboardOptions
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .onKeyEvent { event -> // allows us to press tab to move to next field
+                    if (event.key == Key.Tab && event.type == KeyEventType.KeyDown) {
+                        focusManager.moveFocus(FocusDirection.Down)
+                        true
+                    } else false
+                }
         )// end for outline text field
 
         OutlinedTextField(
@@ -245,6 +266,22 @@ fun LoginContent(
             )
         } // end of row for remember session switch
         // end of remember session switch
+
+        // toggle dark mode
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ){
+            Text(
+                text = "Dark Mode",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Switch(
+                checked = isDarkTheme,
+                onCheckedChange = setDarkTheme , // a function reference
+            )
+        } // end of row for dark mode
 
         // Login Button
         Button(

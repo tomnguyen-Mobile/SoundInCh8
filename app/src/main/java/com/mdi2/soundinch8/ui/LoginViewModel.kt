@@ -20,6 +20,7 @@ class LoginViewModel: ViewModel() {
     val emailError: StateFlow<Boolean> = _emailError.asStateFlow()
     val passwordError: StateFlow<Boolean> = _passwordError.asStateFlow()
 
+
     fun onEmailChange( value: String ){
         _email.value = value
         _emailError.value = false
@@ -37,6 +38,10 @@ class LoginViewModel: ViewModel() {
     fun validateAndLogin() : Boolean {
         val isEmailValid = _email.value.contains("@") && _email.value.contains(".")
         val isPasswordValid = _password.value.length >= 6
+
+        _emailError.value = !isEmailValid // if email is valid  then there is no error
+        _passwordError.value = !isPasswordValid // if password is valid then there is no error
+
         return isEmailValid && isPasswordValid
     }
 

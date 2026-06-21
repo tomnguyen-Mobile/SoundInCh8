@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mdi2.soundinch8.ui.components.PlaylistBottomSheet
 import com.mdi2.soundinch8.ui.components.PlaylistCard
 import com.mdi2.soundinch8.ui.models.Playlist
 import com.mdi2.soundinch8.ui.theme.SoundInCh8Theme
@@ -43,7 +44,7 @@ fun LibraryScreen(
 ) { // beginning of the function body 1
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val filteredPlaylist by viewModel.filteredPlaylist.collectAsStateWithLifecycle()
-    var selectPlaylist by remember { mutableStateOf<Playlist?>(null) }
+    var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
 
     Scaffold(
         topBar = {
@@ -109,12 +110,22 @@ fun LibraryScreen(
                             PlaylistCard(
                                 playlist = playlist,
                                 onClick = {onNavigateToPlaylistDetail(playlist)},
-                                onLongClick = {selectPlaylist = playlist},
+                                onLongClick = {selectedPlaylist = playlist},
                             )// end of playlist
                     }// end of item
                 } // end of lazy
             }
     }// end of scaffold
+
+    selectedPlaylist?.let{ playlist ->
+        PlaylistBottomSheet(
+            playlist = playlist,
+            onDismiss = { selectedPlaylist = null } ,
+            onToggleFavorite = { viewModel.toogleFavorite(playlist=it) },
+            onDelete = { viewModel.deletePlaylist(it) },
+        )  // end playlistbottomsheet parameter list
+         // end of PlaylistBottomSheet > let > selectedPlaylist
+    }// end of let > selectedPlaylist
 } // end of library screen
 
 

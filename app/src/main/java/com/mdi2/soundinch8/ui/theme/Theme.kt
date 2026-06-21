@@ -11,8 +11,13 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mdi2.soundinch8.ui.LoginViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 
 private val DarkColorScheme = darkColorScheme(
     primary = SoundInPrimaryDark,
@@ -53,16 +58,20 @@ fun SoundInCh8Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false, // add shapes to MaterialTheme
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val colorScheme = when {
+                            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                                val context = LocalContext.current
+                                if (darkTheme)
+                                    dynamicDarkColorScheme(context)
+                                else
+                                    dynamicLightColorScheme(context)
+                            }
+
+                            darkTheme -> DarkColorScheme
+                            else -> LightColorScheme
     }
 
     MaterialTheme(
